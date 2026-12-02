@@ -1,80 +1,185 @@
+<div align="center">
+
 # xhs-science-digest
 
-一个面向 AI Agent 的**小红书科普内容深度总结与知识沉淀 Skill**：将小红书科普视频与纯图文科普笔记转化为「通俗易懂 + 原理扎实 + 经联网核验 + 可落地行动」的 6 模块 Markdown 知识卡片，自动归档至 `~/Documents/XHS-Knowledge`（兼容 Obsidian），同步更新总目录 `INDEX.md` 并自动清理临时下载媒体。
+**An AI Agent Skill (`SKILL.md`) to summarize, scientifically fact-check, and archive Xiaohongshu (RedNote) popular-science videos and image-text notes into Obsidian Markdown · 小红书科普深度总结沉淀**
 
-## 核心特性
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](./scripts/fetch_xhs.py)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-10B981)](./SKILL.md)
+[![Obsidian](https://img.shields.io/badge/Obsidian-Compatible-7C3AED?logo=obsidian&logoColor=white)](#example-output)
 
-- **多输入形态**：支持直接粘贴小红书手机端整段分享文案、短链/长链（`xhslink.com`、`xhslink.cn`、`xiaohongshu.com`），以及本地保存的科普视频或图文截图（`--file`）。
-- **三层阶梯抓取（合规兜底）**：
-  1. `scripts/fetch_xhs.py` 优先提取视频、图集与元数据，长视频自动用 `ffmpeg` 按约 6 分钟切段。
-  2. 需登录浏览的图文/页面由浏览器子 Agent 协助，在可见窗格交由用户扫码登录，**绝不绕过验证码或反爬校验**。
-  3. 网页受限时无缝切换本地 `--file` 模式（例如手机保存后 AirDrop 至 Mac）。
-- **多模态精读**：视频捕捉口播论点、图表/公式/字幕与绝对时间戳；图文逐页提取对比表、流程图（标注 `P1`、`P2`）并结合原帖文案。
-- **科学论断联网核查**：针对关键科学结论、统计数字、论文引用与反常识建议进行联网查证，标注 4 级评级（`✅ 主流共识` / `⚠️ 有前提条件` / `❓ 存疑/学界争议` / `❌ 存在夸大或误导`），并客观提醒软广或简化盲区。
-- **Obsidian 兼容知识库**：自动按主题目录归档并维护 `INDEX.md`，落盘后自动清理 `.tmp/` 临时媒体（绝不删用户原文件）。
+<p>
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-## 目录结构
+</div>
 
-```text
-xhs-science-digest/
-├── SKILL.md                      # Skill 主指令（6 步标准执行流程、事实核查与输出契约）
-├── references/
-│   └── note-template.md          # 6 模块科普知识卡片模板与 YAML frontmatter 规范
-├── scripts/
-│   ├── fetch_xhs.py              # 小红书链接解析、视频/图文素材提取与长视频切段
-│   └── save_note.py              # Markdown 知识卡片落盘、INDEX.md 重建与临时文件清理
-├── LICENSE
-└── README.md
+---
+
+## Why This Exists
+
+Xiaohongshu (RedNote) is packed with concise popular-science videos and visual carousels, yet short-form content often drops sample sizes, dosage conditions, or citations—and sometimes disguises ads as science. **xhs-science-digest** extracts the media, reads slides and speech frame by frame, fact-checks key scientific claims online, and saves a crisp 6-module knowledge card to `~/Documents/XHS-Knowledge`.
+
+![xhs-science-digest preview](./assets/preview.svg)
+
+---
+
+## Key Features & Workflow
+
+- **Mobile Share Text & Local Media (`scripts/fetch_xhs.py`)**: Paste raw mobile share text (`xhslink.com`, `xhslink.cn`, `xiaohongshu.com`) or pass local videos/screenshots via `--file`.
+- **3-Tier Compliant Extraction**: Uses `yt-dlp` + `ffmpeg` (~6 min video chunks) first; falls back to user-authenticated browser reading (QR login by user in visible pane, **zero captcha bypass**) or local AirDropped `--file` media.
+- **Multimodal Precision**: Captures spoken claims, visual charts/formulas with exact timestamps (`[02:14]`), or per-slide comparison tables/diagrams (`[P1]`, `[P2]`).
+- **4-Level Scientific Verification**: Audits 2–4 core claims/citations/dosages via web search using `✅ 主流共识` (Consensus), `⚠️ 有前提条件` (Conditional), `❓ 存疑/学界争议` (Uncertain/Disputed), and `❌ 存在夸大或误导` (Misleading), plus sponsorship disclosure alerts.
+- **Obsidian Vault Maintenance (`scripts/save_note.py`)**: Organizes notes under `~/Documents/XHS-Knowledge/<Domain>/`, rebuilds `INDEX.md`, and removes only `.tmp/<run_id>`.
+
+```mermaid
+flowchart LR
+    A["Share Text / xhslink / Local --file"] --> B["1. fetch_xhs.py (yt-dlp + ffmpeg Split)"]
+    B --> C["2. Multimodal Read (Speech + Slides P1..Pn)"]
+    C --> D["3. Scientific Fact-Check (4-Level Rating)"]
+    D --> E["4. Build 6-Module Science Card"]
+    E --> F["5. save_note.py -> INDEX.md & Clean .tmp"]
 ```
 
-## 环境依赖
+---
 
-- **Python 3**
-- **yt-dlp**（用于拉取小红书视频流）
-- **ffmpeg**（用于长视频自动切段与媒体处理）
+## Example Output
 
-## 安装方式
+<details>
+<summary>View sample 6-module XHS science card structure (synthesized example)</summary>
 
-将本仓库克隆或软链到你的 Agent Skills 目录中即可：
+```markdown
+---
+title: "Caffeine Half-Life & Deep-Sleep Timing"
+source_title: "<Original Xiaohongshu Note Title>"
+author: "<Creator Handle>"
+source_url: "https://www.xiaohongshu.com/explore/..."
+note_type: "图文"
+domain: "健康医学"
+tags:
+  - 科普
+  - SleepScience
+  - Caffeine
+date_saved: "2026-11-29"
+fact_check: "⚠️ 基本成立但有前提"
+---
+
+# Caffeine Half-Life & Deep-Sleep Timing
+
+> **原帖信息**：博主 `<Creator Handle>` · 类型 `图文` · 来源 [原帖链接](https://www.xiaohongshu.com/explore/...) · 核查评级 **`⚠️ 基本成立但有前提`**
+
+## 1. 核心结论与结构化框架
+- Core rule of thumb + logic outline + numerical thresholds...
+
+## 2. 通俗降维解释
+- Accessible analogy explaining adenosine receptor blocking...
+
+## 3. 底层原理深挖
+- CYP1A2 genetic variance (3–7h half-life window) omitted by the short carousel...
+
+## 4. 关键证据与溯源
+- `[P2]` Chart showing slow-wave sleep delta-power drop under late afternoon dosing...
+
+## 5. 事实核查与批判性审视
+| 科学论断 | 评级 | 核查来源与条件限制 |
+|---|---|---|
+| "Stop caffeine 10 hours before bed" | ⚠️ 有前提条件 | Depends on dose & CYP1A2 fast/slow metabolizer phenotype |
+| "Blocks adenosine receptors" | ✅ 主流共识 | Standard pharmacology consensus |
+
+## 6. 可落地行动清单与避坑指南
+- Practical cutoff schedule + tolerance/withdrawal caveats...
+```
+
+</details>
+
+---
+
+## Prerequisites
+
+| Dependency | Required | Purpose |
+|---|---|---|
+| **Python 3** | Yes | Extraction & vault indexing scripts |
+| **yt-dlp** | Recommended | Downloading Xiaohongshu video streams |
+| **ffmpeg** | Recommended | Splitting long videos into ~6-minute segments (`--chunk-seconds 360`) |
+
+---
+
+## Quick Start
+
+### 1. Install the Skill
 
 ```bash
 git clone https://github.com/gleasonzheng-jpg/xhs-science-digest.git
 
-# 例如安装到 Antigravity / Gemini 配置目录
+# Symlink for Antigravity / Gemini CLI
 ln -s "$(pwd)/xhs-science-digest" ~/.gemini/config/skills/xhs-science-digest
 
-# 或复制到 Claude Code / WorkBuddy 等支持 SKILL.md 规范的 skills 目录
+# Or copy to Claude Code / WorkBuddy
 cp -R xhs-science-digest ~/.claude/skills/xhs-science-digest
 ```
 
-## 使用示例
+### 2. Trigger via Your AI Agent
 
-安装后，直接向 Agent 发送小红书分享文案、链接或本地视频/截图路径即可触发：
+- `Summarize and fact-check this Xiaohongshu science post: <paste share text or URL>`
+- `Organize these saved Xiaohongshu science slides into my knowledge base: /path/to/p1.png /path/to/p2.png`
 
-- `帮我总结并核查这条小红书科普：<粘贴小红书分享文案或链接>`
-- `把这几张小红书科普图文整理入库：/path/to/p1.png /path/to/p2.png`
-
-也可以单独运行脚本进行素材准备与归档：
+### 3. Run Scripts Directly
 
 ```bash
-# 提取小红书链接或分享文案中的素材
-python3 scripts/fetch_xhs.py --input "<小红书分享文案或链接>"
+# Extract media and metadata from share text or URL
+python3 scripts/fetch_xhs.py --input "<share text or URL>"
 
-# 处理本地视频或图片
+# Process locally saved video or screenshots
 python3 scripts/fetch_xhs.py --file "/path/to/video.mp4"
 
-# 保存知识卡片并更新 INDEX.md
+# Save science card, rebuild INDEX.md, and clean temp folder
 python3 scripts/save_note.py \
   --topic "健康医学" \
-  --title "笔记标题" \
-  --content-file "/path/to/note_draft.md" \
+  --title "Caffeine-Sleep-Science" \
+  --content-file "/path/to/.tmp/run_id/note_draft.md" \
   --cleanup "/path/to/.tmp/run_id"
 ```
 
-## 隐私与合规说明
+---
 
-- 可选 Cookie 文件默认位于 `~/.gemini/config/skills/xhs-science-digest/cookies.txt`（已加入 `.gitignore`，切勿上传至公开仓库）。
-- 仅用于个人科普知识整理，遇登录或验证限制时请通过正规登录或本地保存文件处理。
+## Repository Structure
+
+```text
+xhs-science-digest/
+├── SKILL.md                      # Main skill instructions (6-step workflow & fact-check rules)
+├── assets/
+│   └── preview.svg               # Architecture preview graphic
+├── references/
+│   └── note-template.md          # 6-module science card template & YAML frontmatter spec
+├── scripts/
+│   ├── fetch_xhs.py              # URL resolver, media extractor & ffmpeg splitter
+│   └── save_note.py              # Vault saver, INDEX.md rebuilder & safe temp cleanup
+├── LICENSE
+├── README.md
+└── README.zh-CN.md
+```
+
+---
+
+## Privacy & Compliance
+
+- Optional `cookies.txt` stays locally at `~/.gemini/config/skills/xhs-science-digest/cookies.txt` (ignored by `.gitignore`).
+- **Zero captcha bypass**: if Xiaohongshu requests sign-in, pause for normal QR scan or switch to local `--file` mode.
+
+---
+
+## Related Agent Skills
+
+Explore the complete suite at [gleasonzheng-jpg](https://github.com/gleasonzheng-jpg):
+
+| Skill | Focus | Links |
+|---|---|---|
+| **prompt-enhancer** | Intent-preserving prompt optimizer & deterministic validator | [Repo](https://github.com/gleasonzheng-jpg/prompt-enhancer) · [中文](https://github.com/gleasonzheng-jpg/prompt-enhancer/blob/main/README.zh-CN.md) |
+| **wechat-video-digest** | WeChat articles & videos → fact-checked Obsidian notes | [Repo](https://github.com/gleasonzheng-jpg/wechat-video-digest) · [中文](https://github.com/gleasonzheng-jpg/wechat-video-digest/blob/main/README.zh-CN.md) |
+| **xhs-science-digest** | Xiaohongshu science posts → verified Obsidian cards | [Repo](https://github.com/gleasonzheng-jpg/xhs-science-digest) · [中文](./README.zh-CN.md) |
+| **chat-digest** | Cross-platform WeChat & QQ local daily chat digest | [Repo](https://github.com/gleasonzheng-jpg/chat-digest) · [中文](https://github.com/gleasonzheng-jpg/chat-digest/blob/main/README.zh-CN.md) |
+| **todo-sync** | Actionable todo extractor, outbox contract & guarded QQ bot | [Repo](https://github.com/gleasonzheng-jpg/todo-sync) · [中文](https://github.com/gleasonzheng-jpg/todo-sync/blob/main/README.zh-CN.md) |
 
 ## License
 
