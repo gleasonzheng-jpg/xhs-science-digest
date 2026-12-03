@@ -28,6 +28,7 @@ Xiaohongshu (RedNote) is packed with concise popular-science videos and visual c
 ## Key Features & Workflow
 
 - **Mobile Share Text & Local Media (`scripts/fetch_xhs.py`)**: Paste raw mobile share text (`xhslink.com`, `xhslink.cn`, `xiaohongshu.com`) or pass local videos/screenshots via `--file`.
+- **Signed-in favorites**. Open saved videos and image-text notes directly from your profile after signing in with the browser. Specify a collection, note type, count, or request a list of links. [Favorites workflow](./references/favorites.md)
 - **3-Tier Compliant Extraction**: Uses `yt-dlp` + `ffmpeg` (~6 min video chunks) first; falls back to user-authenticated browser reading (QR login by user in visible pane, **zero captcha bypass**) or local AirDropped `--file` media.
 - **Multimodal Precision**: Captures spoken claims, visual charts/formulas with exact timestamps (`[02:14]`), or per-slide comparison tables/diagrams (`[P1]`, `[P2]`).
 - **4-Level Scientific Verification**: Audits 2–4 core claims/citations/dosages via web search using `✅ 主流共识` (Consensus), `⚠️ 有前提条件` (Conditional), `❓ 存疑/学界争议` (Uncertain/Disputed), and `❌ 存在夸大或误导` (Misleading), plus sponsorship disclosure alerts.
@@ -36,6 +37,9 @@ Xiaohongshu (RedNote) is packed with concise popular-science videos and visual c
 ```mermaid
 flowchart LR
     A["Share Text / xhslink / Local --file"] --> B["1. fetch_xhs.py (yt-dlp + ffmpeg Split)"]
+    G["Signed-in Favorites"] --> H["Open Saved Video or Image-text Note"]
+    H --> B
+    H --> C
     B --> C["2. Multimodal Read (Speech + Slides P1..Pn)"]
     C --> D["3. Scientific Fact-Check (4-Level Rating)"]
     D --> E["4. Build 6-Module Science Card"]
@@ -100,6 +104,7 @@ fact_check: "⚠️ 基本成立但有前提"
 | Dependency | Required | Purpose |
 |---|---|---|
 | **Python 3** | Yes | Extraction & vault indexing scripts |
+| **Agent browser tool** | For favorites | Read the collection in your signed-in browser session |
 | **yt-dlp** | Recommended | Downloading Xiaohongshu video streams |
 | **ffmpeg** | Recommended | Splitting long videos into ~6-minute segments (`--chunk-seconds 360`) |
 
@@ -123,6 +128,11 @@ cp -R xhs-science-digest ~/.claude/skills/xhs-science-digest
 
 - `Summarize and fact-check this Xiaohongshu science post: <paste share text or URL>`
 - `Organize these saved Xiaohongshu science slides into my knowledge base: /path/to/p1.png /path/to/p2.png`
+- `Read the first 5 Xiaohongshu notes in my favorites. Include both videos and image-text notes.`
+- `List the first 10 image-text notes in my Science collection with their links.`
+- `Summarize, fact-check, and archive the first 3 videos in my favorites.`
+
+If prompted, sign in through the visible browser and continue in the same session. The default is the first 5 matching notes in page order. Named collections are available when the site shows them.
 
 ### 3. Run Scripts Directly
 
@@ -151,9 +161,11 @@ xhs-science-digest/
 ├── assets/
 │   └── preview.svg               # Architecture preview graphic
 ├── references/
+│   ├── favorites.md              # Read and filter saved notes in a signed-in browser
 │   └── note-template.md          # 6-module science card template & YAML frontmatter spec
 ├── scripts/
 │   ├── fetch_xhs.py              # URL resolver, media extractor & ffmpeg splitter
+│   ├── read_favorites.js         # Parse rendered note cards in the Favorites view
 │   └── save_note.py              # Vault saver, INDEX.md rebuilder & safe temp cleanup
 ├── LICENSE
 ├── README.md
